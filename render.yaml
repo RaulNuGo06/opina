@@ -2,9 +2,11 @@
 # La base de datos va aparte (por ejemplo Neon, que tiene plan gratuito sin caducidad).
 services:
   - type: web
-    name: opina
+    # Da la dirección: https://opina-demo.onrender.com (si el nombre está libre)
+    name: opina-demo
     runtime: docker
     plan: free
+    region: frankfurt
     healthCheckPath: /actuator/health
     envVars:
       # Carga Bar La Plaza y la cuenta de su dueña
@@ -12,6 +14,9 @@ services:
         value: demo
       - key: JWT_SECRET
         generateValue: true
+      # Render está detrás de Cloudflare, que pone aquí la IP de quien visita (para el límite de peticiones)
+      - key: OPINA_LIMITE_CABECERA_IP
+        value: CF-Connecting-IP
       # jdbc:postgresql://<host>/<base>?sslmode=require
       - key: DB_URL
         sync: false

@@ -22,8 +22,12 @@
         <div class="resumen-ia">
           <p>{{ d.resumen }}</p>
           <p class="firma">
-            Resumen hecho con IA a partir de las opiniones con comentario ·
-            {{ haceCuanto(d.resumenGeneradoEn!) }}
+            @if (d.resumenDeEjemplo) {
+              Resumen de ejemplo: en esta demo la IA no está conectada
+            } @else {
+              Resumen hecho con IA a partir de las opiniones con comentario ·
+              {{ haceCuanto(d.resumenGeneradoEn!) }}
+            }
           </p>
         </div>
       }

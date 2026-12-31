@@ -87,6 +87,7 @@ Los errores siguen el estándar Problem Details (RFC 9457) e indican qué campo 
 - **El login no delata qué emails tienen cuenta.** El mensaje de error es el mismo si falla el email o la contraseña, y se calcula un hash aunque el email no exista, para que el tiempo de respuesta tampoco lo revele.
 - **Contraseñas con BCrypt** y el prefijo `{bcrypt}`: si un día se cambia de algoritmo, los hashes antiguos siguen valiendo. Mínimo 10 caracteres y máximo 72, que es lo que BCrypt usa de verdad.
 - **Solo se puede añadir como empleado a quien ya tiene cuenta**, así nadie recibe una contraseña elegida por otra persona.
+- **Límite de peticiones en lo público.** Opinar, entrar y registrarse admiten 30 peticiones por IP cada 10 minutos; después, 429 con `Retry-After`. Es holgado porque los clientes de un local comparten wifi. La cuenta va en memoria: con varias instancias habría que llevarla a un sitio común. Detrás de un proxy, la IP solo se lee de la cabecera que se configure (`OPINA_LIMITE_CABECERA_IP`), porque cualquiera puede inventarse un `X-Forwarded-For`.
 - **Sin CSRF ni sesiones en el servidor:** el token viaja en la cabecera `Authorization`, no en una cookie.
 
 ### Frontend
@@ -123,13 +124,15 @@ El perfil `demo` carga **Bar La Plaza**, un bar inventado con 12 opiniones de ej
 - Email: `dueno@barlaplaza.demo`
 - Contraseña: `demo-opina-2026`
 
-Las opiniones de ejemplo ya vienen clasificadas, así que el panel enseña temas y urgencias aunque no tengas clave de API. Para ver el resumen escrito por la IA y que se clasifiquen las opiniones nuevas, arranca la API con tu clave:
+Las opiniones de ejemplo ya vienen clasificadas, así que el panel enseña temas, urgencias y un resumen de ejemplo (indicado como tal) aunque no tengas clave de API. Al arrancar y cada 12 horas, Bar La Plaza vuelve a su estado inicial con fechas recientes: lo que añadas a ese bar se borra. Para probar con datos tuyos, da de alta otro negocio.
+
+Para ver el resumen escrito por la IA y que se clasifiquen las opiniones nuevas, arranca la API con tu clave:
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-Variables de entorno: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (al menos 32 caracteres), `ANTHROPIC_API_KEY` (opcional), `OPINA_IA_MODELO` (por defecto `claude-opus-5-5`) y `OPINA_IA_INTERVALO` (cada cuánto se clasifican las nuevas, por defecto `PT10S`).
+Variables de entorno: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (al menos 32 caracteres), `ANTHROPIC_API_KEY` (opcional), `OPINA_IA_MODELO` (por defecto `claude-opus-5-5`), `OPINA_IA_INTERVALO` (cada cuánto se clasifican las nuevas, por defecto `PT10S`), `OPINA_LIMITE_MAXIMO` (peticiones públicas por IP cada 10 minutos, por defecto 30) y `OPINA_LIMITE_CABECERA_IP` (cabecera con la IP del cliente si hay un proxy delante).
 
 ### Con Docker
 
@@ -145,9 +148,17 @@ Y se abre en `http://localhost:8080/n/bar-la-plaza`. La CI construye esta misma 
 
 ### Desplegarlo
 
-`render.yaml` es un blueprint de [Render](https://render.com) para la demo pública: un servicio web con la imagen Docker y el perfil `demo`. La base de datos va aparte (por ejemplo [Neon](https://neon.tech)); en Render solo hay que rellenar `DB_URL`, `DB_USER` y `DB_PASSWORD`. El secreto de los tokens lo genera Render.
+`render.yaml` es un blueprint de [Render](https://render.com) para la demo pública: un servicio web gratuito con la imagen Docker y el perfil `demo`. La base de datos va aparte, en [Neon](https://neon.com).
 
-En la demo pública no se pone `ANTHROPIC_API_KEY`: las opiniones de ejemplo ya vienen clasificadas y así nadie gasta la clave escribiendo opiniones de prueba.
+1. En Neon, crea un proyecto con PostgreSQL 17 en Fráncfort. En **Connect**, desactiva *Connection pooling*: Flyway necesita la conexión directa.
+2. En Render, **New > Blueprint** y elige este repositorio.
+3. Rellena las tres variables que pide:
+   - `DB_URL`: `jdbc:postgresql://<host>/<base>?sslmode=require` (con `jdbc:` delante y sin usuario ni contraseña)
+   - `DB_USER` y `DB_PASSWORD`: los que da Neon
+
+El secreto de los tokens lo genera Render. En el plan gratuito el servicio se duerme tras 15 minutos sin visitas, y la primera visita tarda alrededor de un minuto.
+
+En la demo pública no se pone `ANTHROPIC_API_KEY`: las opiniones de ejemplo ya vienen clasificadas, el resumen es de ejemplo y así nadie gasta la clave escribiendo opiniones de prueba.
 
 ### Tests
 
