@@ -18,7 +18,7 @@ public class TestcontainersConfiguration {
 	@ServiceConnection
 	@ConditionalOnExpression("'${DB_URL:}'.isEmpty()")
 	PostgreSQLContainer postgresContainer() {
-		return new PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"));
+		return new PostgreSQLContainer(DockerImageName.parse("postgres:18-alpine"));
 	}
 
 }
