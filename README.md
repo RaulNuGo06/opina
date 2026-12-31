@@ -6,7 +6,9 @@ Opiniones de clientes para negocios locales, con resúmenes hechos por IA. El no
 
 El cliente acerca el móvil a una tarjeta NFC o escanea un QR en la mesa, la peluquería o el gimnasio, y deja su opinión en 20 segundos. El negocio ve en un panel qué funciona y qué no. Por ejemplo: *"esta semana seis personas se quejan de la espera de los sábados"*.
 
-> **Estado:** fase 4 de 5. Funcionan el formulario para el cliente, el panel, las cuentas y la IA: cada opinión se clasifica por tema y urgencia, y el panel trae un resumen escrito por Claude. Falta proponer respuestas a las quejas y publicar una demo ([hoja de ruta](#hoja-de-ruta)).
+**Pruébala:** [opina como cliente](https://opina-demo.onrender.com/n/bar-la-plaza) o [entra en el panel](https://opina-demo.onrender.com/entrar) con `dueno@barlaplaza.demo` y `demo-opina-2026`. Es un bar inventado y lo que escribas en él se borra solo. Si nadie la ha abierto en un rato, la primera carga tarda alrededor de un minuto.
+
+> **Estado:** fase 4 de 5. Funcionan el formulario para el cliente, el panel, las cuentas y la IA: cada opinión se clasifica por tema y urgencia, y el panel trae un resumen escrito por Claude. La demo pública funciona sin conectar la IA, con un resumen de ejemplo. Falta proponer respuestas a las quejas ([hoja de ruta](#hoja-de-ruta)).
 
 <p align="center">
   <img src="docs/capturas/formulario.png" width="260" alt="Formulario del cliente en el móvil: cinco notas grandes y un comentario opcional">
@@ -182,7 +184,7 @@ cd frontend && npx ng test --watch=false                         # App (Vitest)
 - [x] **Fase 3:** formulario público y panel del negocio en Angular
 - [x] **Fase 4:** IA con la API de Claude: tema, sentimiento y urgencia de cada opinión, y resumen de los últimos días
 - [ ] **Fase 5:** propuesta de respuesta a cada queja, escrita por la IA y editable por el dueño
-- [ ] Despliegue con una demo pública
+- [x] Despliegue con una [demo pública](https://opina-demo.onrender.com)
 
 ## Autor
 
