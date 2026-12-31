@@ -63,6 +63,15 @@ jobs:
           curl -fs localhost:8080/ | grep -q '<app-root'
           curl -fs localhost:8080/n/bar-la-plaza | grep -q '<app-root'
           curl -fs localhost:8080/panel/bar-la-plaza | grep -q '<app-root'
+          # El panel de la demo: opiniones de esta semana y el resumen de ejemplo
+          token=$(curl -fs localhost:8080/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"dueno@barlaplaza.demo","contrasena":"demo-opina-2026"}' | jq -r .token)
+          # Los datos de ejemplo se ponen justo al arrancar, así que se da un margen
+          for i in $(seq 1 10); do
+            informe=$(curl -fs localhost:8080/api/negocios/bar-la-plaza/opiniones/informe -H "Authorization: Bearer $token")
+            echo "$informe" | jq -e '.total == 9 and .resumenDeEjemplo' && break; sleep 1
+          done
+          echo "$informe" | jq -e '.total == 9 and .resumenDeEjemplo'
 
       - name: Logs de la aplicación
         if: failure()

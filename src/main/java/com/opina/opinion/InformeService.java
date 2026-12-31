@@ -40,6 +40,7 @@ public class InformeService {
     /** Cuántos comentarios recibe la IA para escribir el resumen (los más recientes) */
     static final int MAXIMO_PARA_RESUMIR = 150;
     static final int MAXIMO_URGENTES = 10;
+    private static final String HUELLA_DE_EJEMPLO = "EJEMPLO";
 
     private final OpinionRepository opiniones;
     private final ControlAcceso acceso;
@@ -57,7 +58,8 @@ public class InformeService {
     }
 
     public record Informe(int dias, int total, Map<Tema, Integer> porTema, List<OpinionVista> urgentes,
-                          int pendientes, boolean iaActiva, String resumen, Instant resumenGeneradoEn) {
+                          int pendientes, boolean iaActiva, String resumen, Instant resumenGeneradoEn,
+                          boolean resumenDeEjemplo) {
     }
 
     public Informe informe(String slug, UUID usuarioId, int dias) {
@@ -81,12 +83,33 @@ public class InformeService {
                 .map(OpinionVista::de)
                 .toList();
 
-        ResumenGuardado resumen = asistente.activo() ? resumen(negocio, dias, periodo) : null;
+        ResumenGuardado resumen = asistente.activo() ? resumen(negocio, dias, periodo) : resumenDeEjemplo(negocio, dias);
         return new Informe(dias, periodo.size(), porTema, urgentes, pendientes, asistente.activo(),
-                resumen == null ? null : resumen.texto(), resumen == null ? null : resumen.generadoEn());
+                resumen == null ? null : resumen.texto(), resumen == null ? null : resumen.generadoEn(),
+                resumen != null && resumen.deEjemplo());
     }
 
     private record ResumenGuardado(String huella, String texto, Instant generadoEn) {
+
+        /** Lo pone demo/restaurar.sql: no lo ha escrito la IA y el panel tiene que decirlo */
+        boolean deEjemplo() {
+            return HUELLA_DE_EJEMPLO.equals(huella);
+        }
+    }
+
+    /** Sin IA solo se enseña el resumen de ejemplo de la demo, nunca uno antiguo de un negocio de verdad. */
+    private ResumenGuardado resumenDeEjemplo(Negocio negocio, int dias) {
+        ResumenGuardado guardado = guardado(negocio, dias);
+        return guardado != null && guardado.deEjemplo() ? guardado : null;
+    }
+
+    private ResumenGuardado guardado(Negocio negocio, int dias) {
+        return jdbc.sql("select huella, texto, generado_en from resumen_ia where negocio_id = ? and dias = ?")
+                .params(negocio.getId(), dias)
+                .query((fila, n) -> new ResumenGuardado(fila.getString(1), fila.getString(2),
+                        fila.getObject(3, OffsetDateTime.class).toInstant()))
+                .optional()
+                .orElse(null);
     }
 
     /**
@@ -101,12 +124,7 @@ public class InformeService {
         long clasificadas = conComentario.stream().filter(o -> o.getEstadoIa() == EstadoIa.HECHA).count();
         String huella = conComentario.size() + "|" + clasificadas + "|" + conComentario.getFirst().getId();
 
-        ResumenGuardado guardado = jdbc.sql("select huella, texto, generado_en from resumen_ia where negocio_id = ? and dias = ?")
-                .params(negocio.getId(), dias)
-                .query((fila, n) -> new ResumenGuardado(fila.getString(1), fila.getString(2),
-                        fila.getObject(3, OffsetDateTime.class).toInstant()))
-                .optional()
-                .orElse(null);
+        ResumenGuardado guardado = guardado(negocio, dias);
         if (guardado != null && guardado.huella().equals(huella)) {
             return guardado;
         }

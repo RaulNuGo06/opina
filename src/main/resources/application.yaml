@@ -27,6 +27,14 @@ opina:
     # Cada cuánto se buscan opiniones nuevas para clasificar
     intervalo: ${OPINA_IA_INTERVALO:PT10S}
 
+  limite:
+    # Cuántas peticiones públicas (opinar, entrar, registrarse) admite cada IP en cada ventana.
+    # Holgado a propósito: en un local, muchos clientes comparten la wifi y, por tanto, la IP
+    maximo: ${OPINA_LIMITE_MAXIMO:30}
+    ventana: 10m
+    # Detrás de un proxy, la cabecera donde este pone la IP del cliente. Vacía: se usa la IP de la conexión
+    cabecera-ip: ${OPINA_LIMITE_CABECERA_IP:}
+
 management:
   endpoints:
     web:

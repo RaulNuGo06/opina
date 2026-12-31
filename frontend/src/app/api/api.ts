@@ -59,6 +59,8 @@ export interface Informe {
   iaActiva: boolean;
   resumen: string | null;
   resumenGeneradoEn: string | null;
+  /** El de la demo sin clave de API: no lo ha escrito la IA */
+  resumenDeEjemplo: boolean;
 }
 
 export interface Pagina<T> {

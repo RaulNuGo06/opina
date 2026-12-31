@@ -26,7 +26,8 @@ import java.util.UUID;
  * trabaja con sus propios datos y no hace falta vaciar la base de datos entre tests.
  */
 // El clasificador automático no corre en los tests: cada test lo lanza cuando le hace falta
-@SpringBootTest(properties = "opina.ia.intervalo=PT1H")
+// y todos salen de la misma IP, así que el límite de peticiones se prueba aparte (LimitePeticionesApiTest)
+@SpringBootTest(properties = {"opina.ia.intervalo=PT1H", "opina.limite.maximo=100000"})
 @AutoConfigureMockMvc
 @Import({TestcontainersConfiguration.class, PruebaDeApi.IaDePrueba.class})
 public abstract class PruebaDeApi {

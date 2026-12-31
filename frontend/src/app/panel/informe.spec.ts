@@ -28,6 +28,7 @@ describe('Informe', () => {
     iaActiva: true,
     resumen: 'Tres personas se quejan de la espera.',
     resumenGeneradoEn: new Date().toISOString(),
+    resumenDeEjemplo: false,
   };
 
   async function abrir(datos: DatosInforme) {
@@ -61,6 +62,14 @@ describe('Informe', () => {
       e.textContent!.trim(),
     );
     expect(temas).toEqual(['Espera', 'Atención', 'Limpieza']); // sin los temas a cero
+  });
+
+  it('dice claramente cuándo el resumen es de ejemplo', async () => {
+    await abrir({ ...base, iaActiva: false, resumenDeEjemplo: true });
+
+    const firma = pantalla.querySelector('.resumen-ia .firma')!.textContent;
+    expect(firma).toContain('Resumen de ejemplo');
+    expect(firma).not.toContain('hecho con IA');
   });
 
   it('avisa de las opiniones que la IA aún está analizando', async () => {
