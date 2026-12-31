@@ -108,7 +108,7 @@ Los errores siguen el estándar Problem Details (RFC 9457) e indican qué campo 
 
 ## Cómo arrancarlo
 
-Necesitas Java 21, Node 24 y PostgreSQL 17. Lo más sencillo para tener PostgreSQL es Docker:
+Necesitas Java 21, Node 24 y PostgreSQL 18. Lo más sencillo para tener PostgreSQL es Docker:
 
 ```bash
 docker compose up -d                                   # PostgreSQL en localhost:5432
@@ -150,7 +150,7 @@ Y se abre en `http://localhost:8080/n/bar-la-plaza`. La CI construye esta misma 
 
 `render.yaml` es un blueprint de [Render](https://render.com) para la demo pública: un servicio web gratuito con la imagen Docker y el perfil `demo`. La base de datos va aparte, en [Neon](https://neon.com).
 
-1. En Neon, crea un proyecto con PostgreSQL 17 en Fráncfort. En **Connect**, desactiva *Connection pooling*: Flyway necesita la conexión directa.
+1. En Neon, crea un proyecto con PostgreSQL 18 (la versión por defecto) en Fráncfort. En **Connect**, desactiva *Connection pooling*: Flyway necesita la conexión directa.
 2. En Render, **New > Blueprint** y elige este repositorio.
 3. Rellena las tres variables que pide:
    - `DB_URL`: `jdbc:postgresql://<host>/<base>?sslmode=require` (con `jdbc:` delante y sin usuario ni contraseña)
@@ -170,7 +170,7 @@ cd frontend && npx ng test --watch=false                         # App (Vitest)
 
 ## Tecnologías
 
-- **Backend:** Java 21 · Spring Boot 4.1 · Spring Security (OAuth2 Resource Server, JWT) · Spring Data JPA (Hibernate) · PostgreSQL 17 · Flyway · Bean Validation · springdoc-openapi
+- **Backend:** Java 21 · Spring Boot 4.1 · Spring Security (OAuth2 Resource Server, JWT) · Spring Data JPA (Hibernate) · PostgreSQL 18 · Flyway · Bean Validation · springdoc-openapi
 - **IA:** API de Claude con el SDK oficial de Java (salidas estructuradas, *fallback* del servidor)
 - **Frontend:** Angular 22 (signals, standalone, sin zone.js) · TypeScript · Reactive Forms · CSS propio, sin librerías de componentes
 - **Calidad:** JUnit 5 · AssertJ · Testcontainers · Vitest · Prettier · GitHub Actions
