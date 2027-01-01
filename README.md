@@ -6,7 +6,7 @@ Opiniones de clientes para negocios locales, con resúmenes hechos por IA. El no
 
 El cliente acerca el móvil a una tarjeta NFC o escanea un QR en la mesa, la peluquería o el gimnasio, y deja su opinión en 20 segundos. El negocio ve en un panel qué funciona y qué no. Por ejemplo: *"esta semana seis personas se quejan de la espera de los sábados"*.
 
-**Pruébala:** [opina como cliente](https://opina-demo.onrender.com/n/bar-la-plaza) o [entra en el panel](https://opina-demo.onrender.com/entrar) con `dueno@barlaplaza.demo` y `demo-opina-2026`. Es un bar inventado y lo que escribas en él se borra solo. Si nadie la ha abierto en un rato, la primera carga tarda alrededor de un minuto.
+**Pruébala:** [opina como cliente](https://opina-demo.onrender.com/n/bar-la-plaza) o [entra en el panel](https://opina-demo.onrender.com/entrar) con `dueno@barlaplaza.demo` y `demo-opina-2026`. Es un bar inventado y lo que escribas en él se borra solo. Si nadie la ha abierto en un rato, la primera carga tarda alrededor de un minuto y medio.
 
 > **Estado:** fase 4 de 5. Funcionan el formulario para el cliente, el panel, las cuentas y la IA: cada opinión se clasifica por tema y urgencia, y el panel trae un resumen escrito por Claude. La demo pública funciona sin conectar la IA, con un resumen de ejemplo. Falta proponer respuestas a las quejas ([hoja de ruta](#hoja-de-ruta)).
 
@@ -158,7 +158,7 @@ Y se abre en `http://localhost:8080/n/bar-la-plaza`. La CI construye esta misma 
    - `DB_URL`: `jdbc:postgresql://<host>/<base>?sslmode=require` (con `jdbc:` delante y sin usuario ni contraseña)
    - `DB_USER` y `DB_PASSWORD`: los que da Neon
 
-El secreto de los tokens lo genera Render. En el plan gratuito el servicio se duerme tras 15 minutos sin visitas, y la primera visita tarda alrededor de un minuto.
+El secreto de los tokens lo genera Render. En el plan gratuito el servicio se duerme tras 15 minutos sin visitas, y la primera visita tarda alrededor de un minuto y medio.
 
 En la demo pública no se pone `ANTHROPIC_API_KEY`: las opiniones de ejemplo ya vienen clasificadas, el resumen es de ejemplo y así nadie gasta la clave escribiendo opiniones de prueba.
 
