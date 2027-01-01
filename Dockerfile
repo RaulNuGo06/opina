@@ -17,13 +17,20 @@ COPY src src
 COPY --from=frontend /app/frontend/dist/frontend/browser src/main/resources/static
 # Los tests ya los pasa la CI; aquí solo se empaqueta
 RUN mvn -B -q package -DskipTests
+# El jar se abre en app.jar + lib/: leer las clases de un jar dentro de otro gasta mucha CPU al arrancar
+RUN java -Djarmode=tools -jar target/opina-*.jar extract --destination extraido \
+ && mv extraido/opina-*.jar extraido/app.jar
 
-# 3. Lo que se ejecuta: solo el JRE y el jar
+# 3. Lo que se ejecuta: solo el JRE, el jar y sus librerías
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --uid 1001 opina
 USER opina
-COPY --from=backend /app/target/opina-*.jar app.jar
+# Las librerías van en su propia capa: cambian menos que el código
+COPY --from=backend /app/extraido/lib lib
+COPY --from=backend /app/extraido/app.jar app.jar
 EXPOSE 8080
-# Los servicios como Render dicen el puerto en PORT
-ENTRYPOINT ["sh", "-c", "exec java -XX:MaxRAMPercentage=75 -Dserver.port=${PORT:-8080} -jar app.jar"]
+# Los servicios como Render dicen el puerto en PORT.
+# TieredStopAtLevel=1 usa solo el compilador rápido de Java: con la poca CPU del plan gratuito, arrancar pronto
+# importa más que el rendimiento máximo
+ENTRYPOINT ["sh", "-c", "exec java -XX:TieredStopAtLevel=1 -XX:MaxRAMPercentage=75 -Dserver.port=${PORT:-8080} -jar app.jar"]
